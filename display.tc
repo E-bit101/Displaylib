@@ -1,0 +1,22 @@
+function "displaylib.display.rotate_around"(translation: vec, axis: vec, post_translation: vec) {
+    translation = translation.rotateAroundVec(axis, axis.len());
+    translation += post_translation;
+    entity.setDisplayTranslation(translation);
+    entity.setDisplayRotationFromAxisAngle(axis, axis.len());
+}
+
+function "displaylib.display.item_template"(
+    i: item, 
+    location: loc, 
+    translation: vec = vec(1), 
+    rotation: vec = vec(0), 
+    scale: vec = vec(1)
+): str {
+    game.spawnItemDisplay(location, i);
+    lastEntity.setDisplayTranslation(translation);
+    line ang = rotation.len();
+    if (ang > 0) {
+        lastEntity.setDisplayRotationFromAxisAngle(rotation, ang);
+    }
+    lastEntity.setDisplayScale(scale);
+}

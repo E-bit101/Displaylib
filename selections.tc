@@ -1,0 +1,20 @@
+function "displaylib.selections.save"(): list[str] {
+    line uuids = game.selectionTargetUUIDs;
+    select entitiesByUUID(uuids);
+    if (game.selectionSize > 0) {
+        uuids.insert(1, "entity");
+        return uuids;
+    }
+    select playersByName(uuids);
+    uuids.insert(1, "player");
+    return uuids;
+}
+
+function "displaylib.selections.load"(uuids: list[str]) {
+    line type = uuids.pop(1);
+    if (type == "entity") {
+        select entitiesByUUID(uuids);
+    } else {
+        select playersByName(uuids);
+    }
+}

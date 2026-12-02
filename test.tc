@@ -1,0 +1,18 @@
+playerevent join {
+    player.faceLocation(loc(5.5, 51.5, 5.5));
+    game.spawnItemDisplay(loc(5.5, 51.5, 5.5), item("crafting_table"));
+    select lastEntity;
+    repeat {
+        line t = num.interpolate(num.sin(game.ticksSinceStartup*10)*50 + 50, 0, 180);
+        line t2 = num.interpolate(num.cos(game.ticksSinceStartup*10)*50 + 50, 0, 180);
+        line t3 = num.interpolate(num.tan(game.ticksSinceStartup*10)*50 + 50, 0, 180);
+        line quat_a: list = call "displaylib.rotations.quat.from_euler"(t,0,0);
+        line quat_b: list = call "displaylib.rotations.quat.from_euler"(0,t2,0);
+        line quat_o: list = call "displaylib.rotations.quat.mul"(quat_a, quat_b);
+        line axis: vec = call "displaylib.rotations.quat.to_axis"(quat_o);
+        call "displaylib.debug.quat"(quat_o);
+        entity.setDisplayInterpolation(1);
+        entity.setDisplayRotationFromAxisAngle(axis, axis.len());
+        wait;
+    }
+}

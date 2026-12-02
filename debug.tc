@@ -1,0 +1,26 @@
+function "displaylib.debug.quat"(quat: list[any], location?: loc, duration?: num = 2) {
+    if !(var.exists(location)) { location = selected.location; }
+
+    line x: vec, line y: vec, line z: vec = call "displaylib.rotations.quat.to_basis"(quat);
+
+    allPlayers.displayParticleRay(
+        par("trail", color="#FF0000", duration=duration, motion=vec(0)),
+        location,
+        x,
+        0.1
+    );
+
+    allPlayers.displayParticleRay(
+        par("trail", color="#00FF00", duration=duration, motion=vec(0)),
+        location,
+        y,
+        0.1
+    );
+
+    allPlayers.displayParticleRay(
+        par("trail", color="#0000FF", duration=duration, motion=vec(0)),
+        location,
+        z, 
+        0.1
+    );
+}

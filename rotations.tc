@@ -1,0 +1,69 @@
+function "displaylib.rotations.quat.from_euler"(pitch: num, yaw: num, roll: num): list[any] {
+    return call "displaylib.rotations.quat.mul"(
+        call "displaylib.rotations.quat.mul"(
+            call "displaylib.rotations.quat.from_axis"(vec(pitch,0,0)),
+            call "displaylib.rotations.quat.from_axis"(vec(0,yaw,0))
+        ),
+        call "displaylib.rotations.quat.from_axis"(vec(0,0,roll))
+    );
+}
+
+function "displaylib.rotations.quat.mul"(quat_a: list[any], quat_b: list[any]): list[any] {
+    line v1 = quat_a[2] as vec;
+    line v2 = quat_b[2] as vec;
+
+    line w_a = v1 * v2;
+    line w = n'%math(%index(quat_a,1) * %index(quat_b,1) - %index(w_a,1) - %index(w_a,2) - %index(w_a,3))';
+    line v = vec.set(
+        n'%math(%index(v1,1)*%index(quat_b,1) + %math(%index(quat_a,1)*%index(v2,1)) + %math(%index(v1,2)*%index(v2,3)) - %math(%index(v1,3)*%index(v2,2)))',
+        n'%math(%index(quat_a,1)*%index(v2,2) - %math(%index(v1,1)*%index(v2,3)) + %math(%index(v1,2)*%index(quat_b,1)) + %math(%index(v1,3)*%index(v2,1)))',
+        n'%math(%index(quat_a,1)*%index(v2,3) + %math(%index(v1,1)*%index(v2,2)) - %math(%index(v1,2)*%index(v2,1)) + %math(%index(v1,3)*%index(quat_b,1)))'
+    );
+    return [w, v];
+}
+
+function "displaylib.rotations.quat.from_axis"(axis: vec, angle?: num): list[any] {
+    if !(var.exists(angle)) { angle = axis.len(); }
+    axis = axis.setLength(1);
+
+    line w = num.cos(angle/2);
+    line v = axis.multiply(num.sin(angle/2));
+    return [w,v];
+}
+
+function "displaylib.rotations.quat.to_axis"(quat: list[any]): vec {
+    line axis = quat[2] as vec;
+    line w = quat[1] as num;
+
+    line angle = 2 * num.acos(w);
+    axis = (axis / vec((1-w*w)**0.5)).setLength(angle);
+    if (angle == 0) { axis = vec(0, 1, 0); }
+    return axis;
+}
+
+function "displaylib.rotations.quat.rotate_vec"(quat: list[any], vector: vec): vec {
+    line axis = call "displaylib.rotations.quat.to_axis"(quat) as vec;
+    if (axis.len() == 0) { return vector; }
+    return vector.rotateAroundVec(axis.setLength(1), axis.len());
+}
+
+function "displaylib.rotations.quat.to_basis"(quat: list[any]): vec, vec, vec {
+    return call "displaylib.rotations.quat.rotate_vec"(quat, vec(0,0,1)),
+           call "displaylib.rotations.quat.rotate_vec"(quat, vec(0,1,0)),
+           call "displaylib.rotations.quat.rotate_vec"(quat, vec(1,0,0));
+}
+
+function "displaylib.rotations.quat.from_basis"(forward: vec, up?: vec = vec(0, 1, 0)): list[any] {
+    line f = forward.setLength(1);
+    line l = vec.cross(f, up).setLength(1);
+    line u = vec.cross(l, f);
+
+    line w = 0.5 * (1 + l.x + u.y + f.z)**0.5;
+
+    line v = vec(
+        (u.z - f.y) / (4 * w),
+        (f.x - l.z) / (4 * w),
+        (l.y - u.x) / (4 * w)
+    );
+    return [w,v];
+}
